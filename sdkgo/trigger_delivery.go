@@ -247,13 +247,22 @@ func classifyDexTriggerError(err error) error {
 	return err
 }
 
+// undeliverableTriggerErrorType is the Go error type Dex reports for an UndeliverableTriggerError.
+// A Worker reports a Go handler error with fmt.Sprintf("%T", err), so only the SDK's own type matches;
+// another package's lookalike type or a generic error type does not.
+const undeliverableTriggerErrorType = "*sdkgo.UndeliverableTriggerError"
+
 // isHandlerUndeliverableMarker reports whether the Worker failure is an RPC handler's own
-// UndeliverableTriggerError. Dex reports every Worker failure with an outer FailedPrecondition code,
-// and a handler that returns another Flow's Dex error unchanged also has a FailedPrecondition Worker
-// code, so the marker's message prefix is required as well.
+// UndeliverableTriggerError. The Worker reports the error type and detail, and the marker requires both
+// the SDK's own error type and a detail that is exactly the marker message or starts with it followed by
+// ": ". A Worker code alone, such as FailedPrecondition, or a lookalike message keeps the event pending.
 func isHandlerUndeliverableMarker(worker *dex.WorkerError) bool {
-	return worker != nil && worker.Code == codes.FailedPrecondition &&
-		strings.HasPrefix(worker.Detail, undeliverableTriggerMessage)
+	if worker == nil || worker.Type != undeliverableTriggerErrorType {
+		return false
+	}
+	detail := worker.Detail
+	return detail == undeliverableTriggerMessage ||
+		strings.HasPrefix(detail, undeliverableTriggerMessage+": ")
 }
 
 // undeliverableConsumingTarget is the target a TriggerRunner passes to its source. It logs and consumes

@@ -193,7 +193,9 @@ return a normal result, which consumes the event, or it can return
 `FailedPrecondition` and its message starts with `Trigger event is
 undeliverable`, so the classification survives the Worker boundary. Wrap the
 reason inside the marker, not the marker inside another error: the RPC target
-checks that the Worker's error detail starts with the marker's message.
+checks that the Worker's error type is the SDK's `UndeliverableTriggerError` and
+that the error detail is exactly `Trigger event is undeliverable` or starts
+with `Trigger event is undeliverable: `.
 
 ### Upgrading from v0.8
 

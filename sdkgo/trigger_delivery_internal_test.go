@@ -23,11 +23,17 @@ func TestClassifyDexTriggerError(t *testing.T) {
 		return &dex.ServiceError{Op: "InvokeRPC", FlowID: "flow-1", Code: code, Detail: detail}
 	}
 	// Dex reports every Worker failure with an outer FailedPrecondition code.
-	workerError := func(code codes.Code, detail string) *dex.WorkerInvocationError {
+	workerErrorWithType := func(code codes.Code, errorType, detail string) *dex.WorkerInvocationError {
 		return &dex.WorkerInvocationError{
 			ServiceError: serviceError(codes.FailedPrecondition, detail),
-			Worker:       &dex.WorkerError{Code: code, Type: "*errors.joinError", Detail: detail},
+			Worker:       &dex.WorkerError{Code: code, Type: errorType, Detail: detail},
 		}
+	}
+	workerError := func(code codes.Code, detail string) *dex.WorkerInvocationError {
+		return workerErrorWithType(code, "*errors.joinError", detail)
+	}
+	handlerError := func(code codes.Code, detail string) *dex.WorkerInvocationError {
+		return workerErrorWithType(code, "*sdkgo.UndeliverableTriggerError", detail)
 	}
 	undeliverable := []struct {
 		name string
@@ -36,8 +42,8 @@ func TestClassifyDexTriggerError(t *testing.T) {
 		{"completed Flow", &dex.FlowNotActiveOrNotFoundError{ServiceError: serviceError(codes.NotFound, "workflow execution already completed")}},
 		{"never started Flow", &dex.FlowNotActiveOrNotFoundError{ServiceError: serviceError(codes.NotFound, "workflow not found for ID: x")}},
 		{"missing Flow", &dex.FlowNotFoundError{ServiceError: serviceError(codes.NotFound, "workflow not found")}},
-		{"handler marker", workerError(codes.FailedPrecondition, "Trigger event is undeliverable: approver is not allowed")},
-		{"handler marker without reason", workerError(codes.FailedPrecondition, "Trigger event is undeliverable")},
+		{"handler marker", handlerError(codes.FailedPrecondition, "Trigger event is undeliverable: approver is not allowed")},
+		{"handler marker without reason", handlerError(codes.FailedPrecondition, "Trigger event is undeliverable")},
 		{"unencodable input", &dex.ValueMappingError{Operation: "encode", Err: errors.New("json: unsupported type")}},
 	}
 	for _, testCase := range undeliverable {
@@ -56,6 +62,12 @@ func TestClassifyDexTriggerError(t *testing.T) {
 		{"handler error", workerError(codes.Unknown, "downstream is temporarily unavailable")},
 		{"handler panic", workerError(codes.Internal, "panic: boom")},
 		{"handler FailedPrecondition without the marker", workerError(codes.FailedPrecondition, "approver is not allowed")},
+		{"handler FailedPrecondition with the marker text but a generic error type", workerError(codes.FailedPrecondition, "Trigger event is undeliverable: approver is not allowed")},
+		{"handler marker with a bare error type", workerErrorWithType(codes.FailedPrecondition, "UndeliverableTriggerError", "Trigger event is undeliverable: approver is not allowed")},
+		{"handler marker with another error type", workerErrorWithType(codes.FailedPrecondition, "*sdkgo.OtherError", "Trigger event is undeliverable: approver is not allowed")},
+		{"handler marker with trailing text instead of a reason", handlerError(codes.FailedPrecondition, "Trigger event is undeliverable because the provider said so")},
+		{"handler marker with leading text", handlerError(codes.FailedPrecondition, "error: Trigger event is undeliverable: approver is not allowed")},
+		{"handler marker without the colon and space", handlerError(codes.FailedPrecondition, "Trigger event is undeliverable:approver is not allowed")},
 		{"handler returned another Flow's Dex error", workerError(codes.FailedPrecondition,
 			`dex: InvokeRPC flow "downstream": FailedPrecondition: downstream is temporarily unavailable`)},
 		{"handler wrapped the marker", workerError(codes.FailedPrecondition, "approve: Trigger event is undeliverable: approver is not allowed")},
